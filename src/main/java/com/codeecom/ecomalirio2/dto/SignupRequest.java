@@ -3,7 +3,7 @@ package com.codeecom.ecomalirio2.dto;
 import lombok.Data;
 
 @Data
-public class SigupRequest {
+public class SignupRequest {
 
     private String email;
 
