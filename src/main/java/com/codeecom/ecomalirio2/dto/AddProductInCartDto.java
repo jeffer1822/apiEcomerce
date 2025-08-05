@@ -1,6 +1,5 @@
 package com.codeecom.ecomalirio2.dto;
 
-
 import lombok.Data;
 
 @Data
@@ -10,6 +9,6 @@ public class AddProductInCartDto {
 
     private Long productId;
 
-
+    private Long orderId;
 
 }

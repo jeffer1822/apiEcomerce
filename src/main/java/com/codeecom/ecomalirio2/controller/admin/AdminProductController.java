@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.List;
@@ -18,10 +20,20 @@ public class AdminProductController {
     private final AdminProductService adminProductService;
 
     @PostMapping("/product")
-    public ResponseEntity<ProductDto> addProduct(@ModelAttribute ProductDto productDto) throws IOException {
-        ProductDto productDto1 = adminProductService.addProduct(productDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(productDto1);
-
+    public ResponseEntity<ProductDto> addProduct(
+            @RequestParam("img") MultipartFile img,
+            @RequestParam("productDto") String productDtoJson
+    ) throws IOException {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            ProductDto productDto = objectMapper.readValue(productDtoJson, ProductDto.class);
+            productDto.setImg(img);
+            ProductDto productDto1 = adminProductService.addProduct(productDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(productDto1);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
     }
 
     @GetMapping("/products")

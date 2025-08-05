@@ -6,7 +6,8 @@ import lombok.Data;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-
+import java.util.Base64; // ✅ Importar Base64
+import java.util.List;
 
 @Entity
 @Data
@@ -38,18 +39,39 @@ public class CartItems {
     public CartItemsDto getCartDto() {
         CartItemsDto dto = new CartItemsDto();
         dto.setId(id);
-        dto.setPrice(price);
-        dto.setProductId(product.getId());
-        dto.setQuantity(quantity);
-        dto.setUserId(user.getId());
-        dto.setOrderId(order != null ? order.getId() : null);
         dto.setProductName(product.getName());
-
-        if (product.getImg() != null) {
-            dto.setReturnedImg(product.getImg());
+        // ✅ CAMBIO AQUÍ: Convertir byte[] a String Base64
+        if (this.product.getImg() != null) {
+            dto.setReturnedImg(Base64.getEncoder().encodeToString(this.product.getImg()));
+        } else {
+            dto.setReturnedImg(null); // O una imagen placeholder si lo prefieres
         }
+
+        dto.setQuantity(quantity);
+        dto.setProductId(product.getId());
+        dto.setUserId(user.getId());
+        dto.setOrderId(order.getId());
+
+        double originalPricePerUnit = this.product.getPrice();
+        double originalTotalItemPrice = originalPricePerUnit * this.quantity;
+        double currentDiscountPercentage = 0.0;
+        double discountedTotalItemPrice = originalTotalItemPrice;
+
+        if (this.product.getDiscounts() != null) {
+            for (Discount discount : this.product.getDiscounts()) {
+                if (this.quantity >= discount.getMinQuantity() && this.quantity <= discount.getMaxQuantity()) {
+                    currentDiscountPercentage = discount.getDiscountPercentage();
+                    discountedTotalItemPrice = originalTotalItemPrice * (1 - (currentDiscountPercentage / 100.0));
+                    break;
+                }
+            }
+        }
+
+        dto.setPrice((long) originalPricePerUnit);
+        dto.setOriginalPrice((long) originalTotalItemPrice);
+        dto.setDiscountedPrice((long) discountedTotalItemPrice);
+        dto.setDiscountPercentage(currentDiscountPercentage);
 
         return dto;
     }
-
 }

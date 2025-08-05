@@ -4,6 +4,8 @@ package com.codeecom.ecomalirio2.dto;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Data
 public class ProductDto {
     private Long id;
@@ -23,6 +25,8 @@ public class ProductDto {
     private String categoryName;
 
     private String imgBase64;
+
+    private List<DiscountDto> discounts;
 
 
 }

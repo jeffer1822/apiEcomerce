@@ -1,6 +1,5 @@
 package com.codeecom.ecomalirio2.controller.customer;
 
-
 import com.codeecom.ecomalirio2.dto.AddProductInCartDto;
 import com.codeecom.ecomalirio2.dto.OrderDto;
 import com.codeecom.ecomalirio2.exceptions.ValidationException;
@@ -22,13 +21,12 @@ public class CartController {
         return cartService.addProductToCart(addProductInCartDto);
     }
 
-    @GetMapping("/cart/{userId}")
-    public ResponseEntity<?> addProductToCart(@PathVariable Long userId) {
-        OrderDto orderDto = cartService.getCartByUserId(userId);
+    // ✅ CAMBIO AQUÍ: El endpoint GET ya no requiere el userId en la ruta
+    @GetMapping("/cart")
+    public ResponseEntity<?> getCart() { // Renombrado el método para mayor claridad
+        // El userId se obtendrá desde el servicio, probablemente del contexto de seguridad
+        OrderDto orderDto = cartService.getCartByUserId(); // ✅ Llamada al servicio sin pasar userId
         return ResponseEntity.status(HttpStatus.OK).body(orderDto);
     }
 
 }
-
-
-

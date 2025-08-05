@@ -7,6 +7,10 @@ import org.springframework.http.ResponseEntity;
 public interface CartService {
 
     ResponseEntity<?> addProductToCart(AddProductInCartDto addProductInCartDto);
-    OrderDto getCartByUserId(Long userId);
+    // ✅ CAMBIO AQUÍ: getCartByUserId() ya no recibe un Long userId
+    OrderDto getCartByUserId();
+
+    ResponseEntity<?> increaseProductQuantity(AddProductInCartDto addProductInCartDto);
+    ResponseEntity<?> decreaseProductQuantity(AddProductInCartDto addProductInCartDto);
 
 }
